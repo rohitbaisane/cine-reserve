@@ -7,9 +7,10 @@ export default $config({
       removal: input?.stage === "production" ? "retain" : "remove",
       protect: ["production"].includes(input?.stage),
       home: "aws",
+      region: "ap-south-1"
     };
   },
   async run() {
-    await import("./infrastructure/api");
+    require("./infrastructure/api");
   },
 });

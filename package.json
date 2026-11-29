@@ -1,0 +1,11 @@
+{
+  "name": "cine-reserve",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "devDependencies": {
+    "sst": "^4.17.2"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@cine-reserve/functions",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cine-reserve/core": "*",
+    "drizzle-orm": "^0.45.4",
+    "sst": "*"
+  }
+}

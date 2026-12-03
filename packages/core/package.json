@@ -4,12 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./db": "./src/db.ts"
+    "./db": "./src/db.ts",  
+    "./movie": "./src/movie/index.ts"
   },
   "dependencies": {
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
     "postgres": "^4.1.1",
-    "sst": "*"
+    "sst": "*",
+    "zod": "^4.6.7"
   }
 }

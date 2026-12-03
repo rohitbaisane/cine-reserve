@@ -6,6 +6,7 @@
   "dependencies": {
     "@cine-reserve/core": "*",
     "drizzle-orm": "^0.45.4",
-    "sst": "*"
+    "sst": "*",
+    "zod": "^4.6.7"
   }
 }

@@ -12,5 +12,6 @@ export default $config({
   },
   async run() {
     require("./infrastructure/api");
+    require("./infrastructure/admin");
   },
 });

@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { z } from 'zod';
 
@@ -17,4 +18,13 @@ export const createMovie = async (movieData: CreateMovieInput) => {
         .returning();
 
     return newMovie;
+};
+
+export const getMovies = async () => {
+    const movies = await db.select().from(moviesTable);
+    return movies;
+};
+
+export const deleteMovie = async (id: string) => {
+    await db.delete(moviesTable).where(eq(moviesTable.id, id));
 };

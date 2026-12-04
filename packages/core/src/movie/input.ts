@@ -8,3 +8,7 @@ export const createMovieZodSchema = z.object({
     runtime_mins: z.number().int().positive({ message: 'Runtime must be a positive integer' }),
     languages: z.array(z.string()).min(1, { message: 'At least one language is required' }),
 });
+
+export const idParamZodSchema = z.object({
+    id: z.uuid({ message: 'Invalid movie ID' }),
+});

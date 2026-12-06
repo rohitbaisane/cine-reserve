@@ -18,6 +18,10 @@ declare module "sst" {
       "type": "sst.sst.Secret"
       "value": string
     }
+    "Media": {
+      "name": string
+      "type": "sst.aws.Bucket"
+    }
   }
 }
 

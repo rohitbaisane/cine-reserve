@@ -15,6 +15,14 @@ export type CreateMovieState = {
   fieldErrors?: FieldErrors;
 };
 
+export function posterImageSrc(stored: string | null) {
+  if (!stored) return null;
+  if (/^https?:\/\//i.test(stored)) return stored;
+  const base = process.env.MEDIA_BASE_URL?.replace(/\/$/, "");
+  if (!base) return null;
+  return `${base}/${stored}`;
+}
+
 function apiUrl(path: string) {
   const base = process.env.API_URL?.replace(/\/$/, "");
   if (!base) return null;
@@ -35,7 +43,13 @@ export async function listMovies(): Promise<
       return { ok: false, message: "The movie list could not be loaded." };
     }
     const movies = (await response.json()) as Movie[];
-    return { ok: true, movies };
+    return {
+      ok: true,
+      movies: movies.map((movie) => ({
+        ...movie,
+        poster_url: posterImageSrc(movie.poster_url),
+      })),
+    };
   } catch {
     return { ok: false, message: "The movie service could not be reached." };
   }

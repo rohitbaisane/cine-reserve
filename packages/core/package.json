@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     "./db": "./src/db.ts",  
-    "./movie": "./src/movie/index.ts"
+    "./movie": "./src/movie/index.ts",
+    "./screen": "./src/screen/index.ts",
+    "./theater": "./src/theater/index.ts"
   },
   "dependencies": {
     "drizzle-kit": "^0.31.11",

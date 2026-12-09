@@ -72,11 +72,21 @@ textarea {
   text-transform: uppercase;
 }
 
+nav {
+  display: grid;
+  gap: 0.4rem;
+}
+
 .nav-link {
   display: block;
-  border: 1px solid var(--gold);
+  border: 1px solid transparent;
   border-radius: 999px;
   padding: 0.55rem 0.9rem;
+  color: var(--muted);
+}
+
+.nav-link.active {
+  border-color: var(--gold);
   color: var(--gold);
 }
 
@@ -123,6 +133,17 @@ textarea {
   background: transparent;
   color: var(--ink);
   border: 1px solid var(--line);
+}
+
+.button.danger {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid #6b3b34;
+  padding: 0.45rem 0.85rem;
+}
+
+.button.compact {
+  padding: 0.45rem 0.85rem;
 }
 
 .button:disabled {
@@ -181,12 +202,43 @@ textarea {
   font-size: 0.75rem;
 }
 
-.movie h2 {
+.record-list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.record {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: rgba(30, 27, 22, 0.9);
+}
+
+.record-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.record-delete {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.movie h2,
+.record h2 {
   margin: 0 0 0.25rem;
   font-size: 1.15rem;
 }
 
 .movie p,
+.record p,
 .meta {
   margin: 0;
   color: var(--muted);
@@ -312,6 +364,7 @@ input[type="file"]::file-selector-button {
 
   .grid,
   .movie,
+  .record,
   .page-head {
     grid-template-columns: 1fr;
     display: grid;
@@ -319,5 +372,9 @@ input[type="file"]::file-selector-button {
 
   .meta {
     text-align: left;
+  }
+
+  .record-delete {
+    align-items: flex-start;
   }
 }

@@ -1,6 +1,6 @@
 import { getTheaters } from "@cine-reserve/core/theater";
 
-export const hanlder = async (event: { body: any; }) => {
+export const handler = async () => {
     const theaters = await getTheaters();
 
     return {

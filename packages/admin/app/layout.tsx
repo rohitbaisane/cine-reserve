@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Outfit } from "next/font/google";
-import Link from "next/link";
+import { AdminNav } from "./admin-nav";
 import "./globals.css";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
@@ -8,7 +8,7 @@ const sans = Outfit({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "Cine Reserve Admin",
-  description: "Create and review movies for Cine Reserve.",
+  description: "Create and review movies and theaters for Cine Reserve.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -19,11 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <aside className="rail">
             <p className="mark">Cine <span>Reserve</span></p>
             <p className="mark-sub">Admin</p>
-            <nav>
-              <Link className="nav-link" href="/movies">
-                Movies
-              </Link>
-            </nav>
+            <AdminNav />
           </aside>
           <main className="main">{children}</main>
         </div>

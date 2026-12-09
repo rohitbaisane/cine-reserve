@@ -15,3 +15,23 @@ api.route("GET /movies", {
     handler: "packages/functions/movies/getMovies.handler",
     link: [databaseUrl, media]
 });
+
+api.route("POST /theaters", {
+    handler: "packages/functions/theaters/createTheater.handler",
+    link: [databaseUrl]
+});
+
+api.route("PUT /theaters/{id}", {
+    handler: "packages/functions/theaters/updateTheater.handler",
+    link: [databaseUrl]
+});
+
+api.route("GET /theaters", {
+    handler: "packages/functions/theaters/getTheaters.handler",
+    link: [databaseUrl]
+});
+
+api.route("DELETE /theaters/{id}", {
+    handler: "packages/functions/theaters/deleteTheater.handler",
+    link: [databaseUrl]
+});

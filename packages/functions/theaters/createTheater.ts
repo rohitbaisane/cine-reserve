@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { createTheaterZodSchema, createTheater } from "@cine-reserve/core/theater";
 
 export const handler = async (event: { body: string; }) => {
@@ -7,7 +9,7 @@ export const handler = async (event: { body: string; }) => {
     if (!parsedDataResult.success) {
         return {
             statusCode: 400,
-            body: JSON.stringify({ error: parsedDataResult.error }),
+            body: JSON.stringify({ errors: z.flattenError(parsedDataResult.error).fieldErrors }),
         };
     }
 

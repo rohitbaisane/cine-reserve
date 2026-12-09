@@ -21,6 +21,16 @@ export const getTheaters = async () => {
     return theaters;
 };
 
+export const updateTheater = async (id: number, theaterData: CreateTheaterInput) => {
+    const [theater] = await db
+        .update(theatersTable)
+        .set({ ...theaterData, updatedAt: new Date() })
+        .where(eq(theatersTable.id, id))
+        .returning();
+
+    return theater;
+};
+
 export const deleteTheater = async (id: number) => {
     await db.delete(theatersTable).where(eq(theatersTable.id, id));
 };

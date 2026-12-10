@@ -2,9 +2,18 @@
 
 import { media } from "./storage";
 
+import { routeConfig } from "./api/theater";
+
 const databaseUrl = new sst.Secret("DatabaseUrl");
 
 export const api = new sst.aws.ApiGatewayV2("ApiGateway");
+
+routeConfig.forEach((route) => {
+    api.route(`${route.method} ${route.route}`, {
+        handler: route.handler,
+        link: [databaseUrl, media]
+    });
+});
 
 api.route("POST /movies", {
     handler: "packages/functions/movies/createMovie.handler",
@@ -14,24 +23,4 @@ api.route("POST /movies", {
 api.route("GET /movies", {
     handler: "packages/functions/movies/getMovies.handler",
     link: [databaseUrl, media]
-});
-
-api.route("POST /theaters", {
-    handler: "packages/functions/theaters/createTheater.handler",
-    link: [databaseUrl]
-});
-
-api.route("PUT /theaters/{id}", {
-    handler: "packages/functions/theaters/updateTheater.handler",
-    link: [databaseUrl]
-});
-
-api.route("GET /theaters", {
-    handler: "packages/functions/theaters/getTheaters.handler",
-    link: [databaseUrl]
-});
-
-api.route("DELETE /theaters/{id}", {
-    handler: "packages/functions/theaters/deleteTheater.handler",
-    link: [databaseUrl]
 });

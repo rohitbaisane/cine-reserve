@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-export const createTheaterZodSchema = z.object({
+export const createScreenZodSchema = z.object({
     name: z.string().trim().min(1, { message: "Name is required" }),
-    address: z.string().trim().min(1, { message: "Address is required" }),
-    city: z.string().trim().min(1, { message: "City is required" }),
+    theaterId: z.number().int().positive({ message: "Theater ID must be a positive integer" }),
+    capacity: z.number().int().positive({ message: "Capacity must be a positive integer" }),
 });

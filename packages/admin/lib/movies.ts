@@ -38,7 +38,7 @@ export async function listMovies(): Promise<
   }
 
   try {
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await fetch(url, { next: { revalidate: 30, tags: ["movies"] } });
     if (!response.ok) {
       return { ok: false, message: "The movie list could not be loaded." };
     }

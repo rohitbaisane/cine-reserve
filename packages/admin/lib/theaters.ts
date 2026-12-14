@@ -33,7 +33,7 @@ export async function listTheaters(): Promise<
   }
 
   try {
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await fetch(url, { next: { revalidate: 30, tags: ["theaters"] } });
     if (!response.ok) {
       return { ok: false, message: "The theater list could not be loaded." };
     }

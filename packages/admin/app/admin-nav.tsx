@@ -16,7 +16,12 @@ export function AdminNav() {
       {links.map((link) => {
         const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
         return (
-          <Link key={link.href} className={active ? "nav-link active" : "nav-link"} href={link.href}>
+          <Link
+            key={link.href}
+            className={active ? "nav-link active" : "nav-link"}
+            href={link.href}
+            prefetch
+          >
             {link.label}
           </Link>
         );

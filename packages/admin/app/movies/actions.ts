@@ -2,6 +2,7 @@
 
 import { S3Client } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { POSTER_MAX_BYTES, posterExtension } from "@/lib/poster";
 import type { CreateMovieState, FieldErrors } from "@/lib/movies";
@@ -104,5 +105,39 @@ export async function createMovieAction(
     return { error: "The movie could not be created." };
   }
 
+  revalidatePath("/movies");
   redirect("/movies?created=1");
+}
+
+export type DeleteMovieState = {
+  error?: string;
+};
+
+export async function deleteMovieAction(
+  _state: DeleteMovieState,
+  formData: FormData,
+): Promise<DeleteMovieState> {
+  const base = process.env.API_URL?.replace(/\/$/, "");
+  if (!base) {
+    return { error: "API_URL is not set. Start the app with sst dev." };
+  }
+
+  const id = String(formData.get("id") ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+    return { error: "The movie could not be deleted." };
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${base}/movies/${id}`, { method: "DELETE" });
+  } catch {
+    return { error: "The movie service could not be reached." };
+  }
+
+  if (!response.ok) {
+    return { error: "The movie could not be deleted." };
+  }
+
+  revalidatePath("/movies");
+  redirect("/movies?deleted=1");
 }

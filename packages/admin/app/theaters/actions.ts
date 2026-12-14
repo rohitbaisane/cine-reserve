@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { CreateTheaterState, DeleteTheaterState, FieldErrors } from "@/lib/theaters";
 
@@ -38,6 +39,7 @@ export async function createTheaterAction(
     return { error: "The theater could not be created." };
   }
 
+  revalidatePath("/theaters");
   redirect("/theaters?created=1");
 }
 
@@ -86,6 +88,7 @@ export async function updateTheaterAction(
     return { error: "The theater could not be updated." };
   }
 
+  revalidatePath("/theaters");
   redirect("/theaters?updated=1");
 }
 
@@ -114,5 +117,6 @@ export async function deleteTheaterAction(
     return { error: "The theater could not be deleted." };
   }
 
+  revalidatePath("/theaters");
   redirect("/theaters?deleted=1");
 }

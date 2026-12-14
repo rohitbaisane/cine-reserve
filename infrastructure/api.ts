@@ -24,3 +24,8 @@ api.route("GET /movies", {
     handler: "packages/functions/movies/getMovies.handler",
     link: [databaseUrl, media]
 });
+
+api.route("DELETE /movies/{id}", {
+    handler: "packages/functions/movies/deleteMovie.handler",
+    link: [databaseUrl]
+});

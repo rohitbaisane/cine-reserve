@@ -1,53 +1,78 @@
 "use client";
 
-import Link from "next/link";
-import { useActionState } from "react";
+import { Alert, Button, Card, Form, Input, Space } from "antd";
+import type { FormInstance } from "antd";
+import { useState } from "react";
 import { createTheaterAction } from "../actions";
-import type { CreateTheaterState } from "@/lib/theaters";
+import type { CreateTheaterState, FieldErrors } from "@/lib/theaters";
 
-const initialState: CreateTheaterState = {};
-
-function FieldError({ messages }: { messages?: string[] }) {
-  if (!messages?.length) return null;
-  return <p className="field-error">{messages[0]}</p>;
+function applyFieldErrors(form: FormInstance, fieldErrors?: FieldErrors) {
+  if (!fieldErrors) return;
+  const fields = Object.entries(fieldErrors).flatMap(([name, errors]) =>
+    errors?.length ? [{ name, errors }] : [],
+  );
+  if (fields.length) form.setFields(fields);
 }
 
+type TheaterValues = {
+  name: string;
+  city: string;
+  address: string;
+};
+
 export function CreateTheaterForm() {
-  const [state, formAction, pending] = useActionState(createTheaterAction, initialState);
-  const errors = state.fieldErrors;
+  const [form] = Form.useForm<TheaterValues>();
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onFinish(values: TheaterValues) {
+    setSubmitting(true);
+    setError(null);
+    const formData = new FormData();
+    formData.set("name", values.name);
+    formData.set("city", values.city);
+    formData.set("address", values.address);
+
+    try {
+      const result: CreateTheaterState = await createTheaterAction({}, formData);
+      setError(result.error ?? null);
+      applyFieldErrors(form, result.fieldErrors);
+    } catch (caught) {
+      if (caught && typeof caught === "object" && "digest" in caught) throw caught;
+      setError("The theater could not be created.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
-    <form className="form-card" action={formAction}>
-      <h1>Add a theater</h1>
-      <p className="lede">This location is stored through the theaters API.</p>
-      {state.error ? <p className="form-error">{state.error}</p> : null}
-
-      <label className="field">
-        <span>Name</span>
-        <input name="name" required />
-        <FieldError messages={errors?.name} />
-      </label>
-
-      <label className="field">
-        <span>City</span>
-        <input name="city" required />
-        <FieldError messages={errors?.city} />
-      </label>
-
-      <label className="field">
-        <span>Address</span>
-        <textarea name="address" rows={3} required />
-        <FieldError messages={errors?.address} />
-      </label>
-
-      <div className="actions">
-        <Link className="button secondary" href="/theaters">
-          Cancel
-        </Link>
-        <button className="button" type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save theater"}
-        </button>
-      </div>
-    </form>
+    <Card title="Add a theater" style={{ maxWidth: 640 }}>
+      <Form form={form} layout="vertical" requiredMark onFinish={onFinish}>
+        {error ? <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} /> : null}
+        <Form.Item name="name" label="Name" rules={[{ required: true, whitespace: true, message: "Enter a name." }]}>
+          <Input />
+        </Form.Item>
+        <Form.Item name="city" label="City" rules={[{ required: true, whitespace: true, message: "Enter a city." }]}>
+          <Input />
+        </Form.Item>
+        <Form.Item
+          name="address"
+          label="Address"
+          rules={[{ required: true, whitespace: true, message: "Enter an address." }]}
+        >
+          <Input.TextArea rows={3} />
+        </Form.Item>
+        <Form.Item>
+          <Space>
+            <Button type="primary" htmlType="submit" loading={submitting}>
+              Save theater
+            </Button>
+            <Button href="/theaters" disabled={submitting}>
+              Cancel
+            </Button>
+          </Space>
+        </Form.Item>
+      </Form>
+    </Card>
   );
 }

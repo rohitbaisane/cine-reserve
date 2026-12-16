@@ -16,7 +16,7 @@ export function DeleteMovieButton({ id, title }: { id: string; title: string }) 
   }
 
   return (
-    <form className="record-delete" action={formAction} onSubmit={onSubmit}>
+    <form className="inline-form" action={formAction} onSubmit={onSubmit}>
       <input type="hidden" name="id" value={id} />
       <button className="icon-button" type="submit" aria-label={`Delete ${title}`} disabled={pending}>
         <TrashIcon />

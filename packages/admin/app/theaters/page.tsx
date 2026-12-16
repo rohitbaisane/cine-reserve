@@ -1,17 +1,8 @@
 import Link from "next/link";
+import { formatDay } from "@/lib/format";
 import { DeleteTheaterButton } from "./delete-theater-button";
+import { ScreensMenu } from "./screens-menu";
 import { listTheaters } from "@/lib/theaters";
-
-function addedOn(value: string | null) {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 export default async function TheatersPage({
   searchParams,
@@ -37,40 +28,47 @@ export default async function TheatersPage({
       {params.updated === "1" ? <p className="notice">Theater updated.</p> : null}
       {params.deleted === "1" ? <p className="notice">Theater deleted.</p> : null}
 
-      {!result.ok ? <p className="empty">{result.message}</p> : null}
+      {!result.ok ? <p className="alert">{result.message}</p> : null}
 
       {result.ok && result.theaters.length === 0 ? (
         <p className="empty">No theaters yet. Add the first location.</p>
       ) : null}
 
       {result.ok && result.theaters.length > 0 ? (
-        <div className="record-list">
-          {result.theaters.map((theater) => {
-            const added = addedOn(theater.createdAt);
-            return (
-              <article className="record" key={theater.id}>
-                <div>
-                  <h2>{theater.name}</h2>
-                  <p>{theater.address}</p>
-                </div>
-                <p className="meta">
-                  {theater.city}
-                  {added ? (
-                    <>
-                      <br />
-                      Added {added}
-                    </>
-                  ) : null}
-                </p>
-                <div className="record-actions">
-                  <Link className="button secondary compact" href={`/theaters/${theater.id}/edit`}>
-                    Edit
-                  </Link>
-                  <DeleteTheaterButton id={theater.id} name={theater.name} />
-                </div>
-              </article>
-            );
-          })}
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Theater</th>
+                <th>City</th>
+                <th>Screens</th>
+                <th>Added</th>
+                <th className="cell-actions">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.theaters.map((theater) => (
+                <tr key={theater.id}>
+                  <td>
+                    <Link className="row-link" href={`/theaters/${theater.id}`}>
+                      {theater.name}
+                    </Link>
+                    <div className="cell-sub">{theater.address}</div>
+                  </td>
+                  <td>{theater.city}</td>
+                  <td>
+                    <ScreensMenu theaterId={theater.id} />
+                  </td>
+                  <td>{formatDay(theater.createdAt)}</td>
+                  <td className="cell-actions">
+                    <DeleteTheaterButton id={theater.id} name={theater.name} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       ) : null}
     </section>

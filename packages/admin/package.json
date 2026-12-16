@@ -8,8 +8,11 @@
     "start": "next start"
   },
   "dependencies": {
+    "@ant-design/nextjs-registry": "^1.3.0",
     "@aws-sdk/client-s3": "^3.1185.0",
     "@aws-sdk/s3-presigned-post": "^3.1185.0",
+    "antd": "^6.7.4",
+    "dayjs": "^1.11.23",
     "next": "^16.5.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

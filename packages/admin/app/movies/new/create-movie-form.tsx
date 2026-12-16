@@ -1,50 +1,44 @@
 "use client";
 
-import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { Alert, Button, Card, Col, DatePicker, Form, Input, InputNumber, Row, Select, Space, Upload } from "antd";
+import type { FormInstance, UploadFile } from "antd";
+import type { Dayjs } from "dayjs";
 import { createMovieAction, createPosterUpload } from "../actions";
-import type { CreateMovieState } from "@/lib/movies";
+import type { CreateMovieState, FieldErrors } from "@/lib/movies";
 import { POSTER_ACCEPT, posterFileError } from "@/lib/poster";
 
-const initialState: CreateMovieState = {};
-
-function FieldError({ messages }: { messages?: string[] }) {
-  if (!messages?.length) return null;
-  return <p className="field-error">{messages[0]}</p>;
+function applyFieldErrors(form: FormInstance, fieldErrors?: FieldErrors) {
+  if (!fieldErrors) return;
+  const fields = Object.entries(fieldErrors).flatMap(([name, errors]) => {
+    if (!errors?.length) return [];
+    return [{ name: name === "poster_url" ? "poster" : name, errors }];
+  });
+  if (fields.length) form.setFields(fields);
 }
 
+type MovieValues = {
+  title: string;
+  description?: string;
+  release_date: Dayjs;
+  runtime_mins: number;
+  languages: string[];
+};
+
 export function CreateMovieForm() {
-  const [state, formAction, pending] = useActionState(createMovieAction, initialState);
-  const posterInput = useRef<HTMLInputElement>(null);
-  const [posterFile, setPosterFile] = useState<File | null>(null);
-  const [posterPreview, setPosterPreview] = useState<string | null>(null);
-  const [uploadedKey, setUploadedKey] = useState<{ file: File; key: string } | null>(null);
+  const [form] = Form.useForm<MovieValues>();
+  const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const errors = state.fieldErrors;
-  const busy = uploading || pending;
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [uploadedKey, setUploadedKey] = useState<{ file: File; key: string } | null>(null);
+  const busy = submitting || uploading;
 
-  useEffect(() => {
-    if (!posterFile) {
-      setPosterPreview(null);
-      return;
-    }
-    const url = URL.createObjectURL(posterFile);
-    setPosterPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [posterFile]);
-
-  function selectPoster(file: File | null) {
-    if (!file && posterInput.current) posterInput.current.value = "";
-    setPosterFile(file);
-    setUploadError(file ? posterFileError(file) : null);
-  }
-
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function onFinish(values: MovieValues) {
     if (busy) return;
-
-    const form = event.currentTarget;
+    setError(null);
+    const posterFile = fileList[0]?.originFileObj;
     let posterKey: string | undefined;
 
     if (posterFile) {
@@ -91,79 +85,116 @@ export function CreateMovieForm() {
       }
     }
 
-    const formData = new FormData(form);
+    setSubmitting(true);
+    const formData = new FormData();
+    formData.set("title", values.title);
+    formData.set("description", values.description ?? "");
+    formData.set("release_date", values.release_date.format("YYYY-MM-DD"));
+    formData.set("runtime_mins", String(values.runtime_mins));
+    formData.set("languages", values.languages.join(", "));
     if (posterKey) formData.set("poster_key", posterKey);
-    formAction(formData);
+
+    try {
+      const result: CreateMovieState = await createMovieAction({}, formData);
+      setError(result.error ?? null);
+      applyFieldErrors(form, result.fieldErrors);
+    } catch (caught) {
+      if (caught && typeof caught === "object" && "digest" in caught) throw caught;
+      setError("The movie could not be created.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
-    <form className="form-card" onSubmit={onSubmit}>
-      <h1>Add a movie</h1>
-      <p className="lede">This title is stored through the movies API.</p>
-      {state.error ? <p className="form-error">{state.error}</p> : null}
-
-      <label className="field">
-        <span>Title</span>
-        <input name="title" required />
-        <FieldError messages={errors?.title} />
-      </label>
-
-      <label className="field">
-        <span>Description</span>
-        <textarea name="description" rows={3} maxLength={200} />
-        <FieldError messages={errors?.description} />
-      </label>
-
-      <div className="grid">
-        <label className="field">
-          <span>Release date</span>
-          <input name="release_date" type="date" required />
-          <FieldError messages={errors?.release_date} />
-        </label>
-        <label className="field">
-          <span>Runtime (minutes)</span>
-          <input name="runtime_mins" type="number" min={1} step={1} required />
-          <FieldError messages={errors?.runtime_mins} />
-        </label>
-      </div>
-
-      <label className="field">
-        <span>Languages</span>
-        <input name="languages" placeholder="English, Hindi" required />
-        <p className="hint">Separate languages with commas.</p>
-        <FieldError messages={errors?.languages} />
-      </label>
-
-      <div className="field">
-        <label>
-          <span>Poster</span>
-          <input
-            ref={posterInput}
-            type="file"
+    <Card title="Add a movie" style={{ maxWidth: 720 }}>
+      <Form
+        form={form}
+        layout="vertical"
+        requiredMark
+        onFinish={onFinish}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter") return;
+          const target = event.target;
+          if (!(target instanceof HTMLElement)) return;
+          if (target.closest(".ant-picker, .ant-select, .ant-input-number")) {
+            event.preventDefault();
+          }
+        }}
+      >
+        {error ? <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} /> : null}
+        <Form.Item name="title" label="Title" rules={[{ required: true, whitespace: true, message: "Enter a title." }]}>
+          <Input />
+        </Form.Item>
+        <Form.Item name="description" label="Description">
+          <Input.TextArea rows={3} maxLength={200} showCount />
+        </Form.Item>
+        <Row gutter={16}>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="release_date"
+              label="Release date"
+              rules={[{ required: true, message: "Choose a release date." }]}
+            >
+              <DatePicker style={{ width: "100%" }} format="D MMM YYYY" />
+            </Form.Item>
+          </Col>
+          <Col xs={24} md={12}>
+            <Form.Item
+              name="runtime_mins"
+              label="Runtime (minutes)"
+              rules={[{ required: true, message: "Enter the runtime." }]}
+            >
+              <InputNumber min={1} precision={0} style={{ width: "100%" }} />
+            </Form.Item>
+          </Col>
+        </Row>
+        <Form.Item
+          name="languages"
+          label="Languages"
+          extra="Type a language and press Enter. A comma also adds one."
+          rules={[{ required: true, type: "array", min: 1, message: "Enter at least one language." }]}
+        >
+          <Select mode="tags" tokenSeparators={[","]} placeholder="English, Hindi" />
+        </Form.Item>
+        <Form.Item
+          name="poster"
+          label="Poster"
+          extra="JPEG, PNG, or WebP. Up to 5 MB."
+          validateStatus={uploadError ? "error" : undefined}
+          help={uploadError ?? undefined}
+        >
+          <Upload
             accept={POSTER_ACCEPT}
+            maxCount={1}
+            listType="picture"
+            fileList={fileList}
             disabled={busy}
-            onChange={(event) => selectPoster(event.target.files?.[0] ?? null)}
-          />
-        </label>
-        <p className="hint">JPEG, PNG, or WebP. Up to 5 MB.</p>
-        {posterPreview ? <img className="poster-preview" src={posterPreview} alt="" /> : null}
-        {posterFile ? (
-          <button className="text-button" type="button" onClick={() => selectPoster(null)} disabled={busy}>
-            Remove poster
-          </button>
-        ) : null}
-        {uploadError ? <p className="field-error">{uploadError}</p> : null}
-        <FieldError messages={errors?.poster_url} />
-      </div>
-
-      <div className="actions">
-        <Link className="button secondary" href="/movies">
-          Cancel
-        </Link>
-        <button className="button" type="submit" disabled={busy}>
-          {uploading ? "Uploading poster…" : pending ? "Saving…" : "Save movie"}
-        </button>
-      </div>
-    </form>
+            beforeUpload={(file) => {
+              const problem = posterFileError(file);
+              if (problem) {
+                setUploadError(problem);
+                return Upload.LIST_IGNORE;
+              }
+              setUploadError(null);
+              return false;
+            }}
+            onChange={({ fileList: next }) => setFileList(next)}
+          >
+            <Button disabled={busy}>Choose poster</Button>
+          </Upload>
+        </Form.Item>
+        <Form.Item>
+          <Space>
+            <Button type="primary" htmlType="submit" loading={busy}>
+              {uploading ? "Uploading poster…" : "Save movie"}
+            </Button>
+            <Button href="/movies" disabled={busy}>
+              Cancel
+            </Button>
+          </Space>
+        </Form.Item>
+      </Form>
+    </Card>
   );
 }

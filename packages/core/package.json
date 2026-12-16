@@ -7,7 +7,8 @@
     "./db": "./src/db.ts",  
     "./movie": "./src/movie/index.ts",
     "./screen": "./src/screen/index.ts",
-    "./theater": "./src/theater/index.ts"
+    "./theater": "./src/theater/index.ts",
+    "./show": "./src/show/index.ts"
   },
   "dependencies": {
     "drizzle-kit": "^0.31.11",

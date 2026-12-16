@@ -1,12 +1,20 @@
 import { z } from "zod";
 import { createScreenZodSchema, createScreen } from "@cine-reserve/core/screen";
 
-export const handler = async (event: { pathParamaters: string; body: string; }) => {
-    const { pathParamaters, body } = event;
-    const theaterId: number = parseInt(pathParamaters);
+export const handler = async (event: { pathParameters?: { theaterId?: string }; body: string }) => {
+    const theaterId = Number(event.pathParameters?.theaterId);
+    if (!Number.isInteger(theaterId) || theaterId <= 0) {
+        return {
+            statusCode: 400,
+            body: JSON.stringify({ error: "Invalid theater id" }),
+        };
+    }
 
-    const parsedBody = JSON.parse(body);
-    const parsedDataResult = createScreenZodSchema.safeParse(parsedBody);
+    const parsedBody = JSON.parse(event.body);
+    const parsedDataResult = createScreenZodSchema.safeParse({
+        ...parsedBody,
+        theaterId,
+    });
     if (!parsedDataResult.success) {
         return {
             statusCode: 400,

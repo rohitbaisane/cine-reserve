@@ -8,7 +8,7 @@ export default async function EditTheaterPage({ params }: { params: Promise<{ id
   const result = await listTheaters();
 
   if (!result.ok) {
-    return <p className="empty">{result.message}</p>;
+    return <p className="alert">{result.message}</p>;
   }
 
   const theater = result.theaters.find((item) => item.id === theaterId);

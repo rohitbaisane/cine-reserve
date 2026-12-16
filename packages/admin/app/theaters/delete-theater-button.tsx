@@ -17,7 +17,7 @@ export function DeleteTheaterButton({ id, name }: { id: number; name: string }) 
   }
 
   return (
-    <form className="record-delete" action={formAction} onSubmit={onSubmit}>
+    <form className="inline-form" action={formAction} onSubmit={onSubmit}>
       <input type="hidden" name="id" value={id} />
       <button className="icon-button" type="submit" aria-label={`Delete ${name}`} disabled={pending}>
         <TrashIcon />

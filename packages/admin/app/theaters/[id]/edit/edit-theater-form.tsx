@@ -42,7 +42,7 @@ export function EditTheaterForm({ theater }: { theater: Theater }) {
       </label>
 
       <div className="actions">
-        <Link className="button secondary" href="/theaters">
+        <Link className="button secondary" href={`/theaters/${theater.id}`}>
           Cancel
         </Link>
         <button className="button" type="submit" disabled={pending}>
